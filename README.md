@@ -13,12 +13,11 @@ DevDocs was created by [Thibaut Courouble](https://thibaut.me) and is operated b
 After the image is published to Docker Hub, start DevDocs with the pinned release tag.
 
 ```sh
-docker run --name devdocs -d -p 9292:9292 nfrozi/devdocs:1.0.0-slim-trixie
+docker run --name devdocs -d -p 9292:9292 nfrozi/devdocs:20261201-slim-trixie
 ```
 
 Open [localhost:9292](http://localhost:9292). HTML, CSS, JavaScript, Web APIs (DOM), SVG, PHP, Laravel, React, Vue, Bootstrap 5, Tailwind CSS, Node.js, and Vite are included and enabled by default for new browser profiles.
 
-The planned aliases for this release are `nfrozi/devdocs:1.0.0-slim`, `nfrozi/devdocs:1.0.0`, `nfrozi/devdocs:slim`, and `nfrozi/devdocs:latest`. [Docker Hub repository](https://hub.docker.com/r/nfrozi/devdocs)
 
 ### Run with Docker Compose
 
@@ -27,7 +26,7 @@ Save this as `compose.yaml` and run `docker compose up -d` after the image is pu
 ```yaml
 services:
   devdocs:
-    image: nfrozi/devdocs:1.0.0-slim-trixie
+    image: nfrozi/devdocs:20261201-slim-trixie
     container_name: devdocs
     restart: always
     ports:
