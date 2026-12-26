@@ -1,44 +1,53 @@
-# [DevDocs](https://devdocs.io) — API Documentation Browser
+# DevDocs for Docker
 
-DevDocs combines multiple developer documentations in a clean and organized web UI with instant search, offline support, mobile version, dark theme, keyboard shortcuts, and more.
+This fork packages DevDocs in a Debian Trixie slim Docker image with a curated set of web development documentation preinstalled. DevDocs provides instant search, offline support, dark mode, and keyboard shortcuts. [Upstream DevDocs](https://github.com/freeCodeCamp/devdocs)
 
 DevDocs was created by [Thibaut Courouble](https://thibaut.me) and is operated by [freeCodeCamp](https://www.freecodecamp.org).
 
-## We are currently searching for maintainers
-
-Please reach out to the community on [Discord](https://discord.gg/PRyKn3Vbay) if you would like to join the team!
-
-Keep track of development news:
-
-* Join the `#contributors` chat room on [Discord](https://discord.gg/PRyKn3Vbay)
-* Watch the repository on [GitHub](https://github.com/freeCodeCamp/devdocs/subscription)
-
-**Table of Contents:** [Quick Start](#quick-start) · [Vision](#vision) · [App](#app) · [Scraper](#scraper) · [Commands](#available-commands) · [Contributing](#contributing) · [Documentation](#documentation) · [Related Projects](#related-projects) · [License](#copyright--license) · [Questions?](#questions)
+[Quick Start](#quick-start) · [Vision](#vision) · [App](#app) · [Scraper](#scraper) · [Commands](#available-commands) · [Contributing](#contributing) · [Documentation](#documentation) · [Related Projects](#related-projects) · [License](#copyright--license) · [Questions?](#questions)
 
 ## Quick Start
 
-Unless you wish to contribute to the project, we recommend using the hosted version at [devdocs.io](https://devdocs.io). It's up-to-date and works offline out-of-the-box.
+### Run with Docker
 
-### Using Docker (Recommended)
-
-The easiest way to run DevDocs locally is using Docker:
+After the image is published to Docker Hub, start DevDocs with the pinned release tag.
 
 ```sh
-docker run --name devdocs -d -p 9292:9292 ghcr.io/freecodecamp/devdocs:latest
+docker run --name devdocs -d -p 9292:9292 nfrozi/devdocs:1.0.0-slim-trixie
 ```
 
-This will start DevDocs at [localhost:9292](http://localhost:9292). We provide both regular and Alpine-based images:
-- `ghcr.io/freecodecamp/devdocs:latest` - Standard image
-- `ghcr.io/freecodecamp/devdocs:latest-alpine` - Alpine-based (smaller size)
+Open [localhost:9292](http://localhost:9292). HTML, CSS, JavaScript, Web APIs (DOM), SVG, PHP, Laravel, React, Vue, Bootstrap 5, Tailwind CSS, Node.js, and Vite are included and enabled by default for new browser profiles.
 
-Images are automatically built and updated monthly with the latest documentation.
+The planned aliases for this release are `nfrozi/devdocs:1.0.0-slim`, `nfrozi/devdocs:1.0.0`, `nfrozi/devdocs:slim`, and `nfrozi/devdocs:latest`. [Docker Hub repository](https://hub.docker.com/r/nfrozi/devdocs)
 
-Alternatively, you can build the image yourself:
+### Run with Docker Compose
+
+Save this as `compose.yaml` and run `docker compose up -d` after the image is published.
+
+```yaml
+services:
+  devdocs:
+    image: nfrozi/devdocs:1.0.0-slim-trixie
+    container_name: devdocs
+    restart: always
+    ports:
+      - "9292:9292"
+```
+
+### Build from source
+
+Run these commands from the root of this fork, where `Dockerfile-debian` is located.
 
 ```sh
-git clone https://github.com/freeCodeCamp/devdocs.git && cd devdocs
-docker build -t devdocs .
-docker run --name devdocs -d -p 9292:9292 devdocs
+docker build -f Dockerfile-debian -t devdocs-local:debian .
+docker run --name devdocs -d -p 9292:9292 devdocs-local:debian
+```
+
+To choose which documentation sets to bundle and enable by default, pass a space-separated `DEVDOCS_DEFAULT_DOCS` build argument. Use `name@version` to pin a documentation version.
+
+```sh
+docker build -f Dockerfile-debian -t devdocs-local:debian \
+  --build-arg 'DEVDOCS_DEFAULT_DOCS=html css javascript bootstrap@5' .
 ```
 
 ### Manual Installation
@@ -47,10 +56,9 @@ DevDocs is made of two pieces: a Ruby scraper that generates the documentation a
 
 DevDocs requires Ruby 4.0.10 (defined in [`Gemfile`](./Gemfile)), libcurl, webp, bsdtar (included in macOS, the `libarchive-tools` package on Debian and Alpine), and a JavaScript runtime supported by [ExecJS](https://github.com/rails/execjs#readme) (included in OS X and Windows; [Node.js](https://nodejs.org/en/) on Linux). Adding a documentation icon with `thor docs:icon` also requires [GraphicsMagick](http://www.graphicsmagick.org/) (`brew install graphicsmagick`, `apt-get install graphicsmagick`). On Arch Linux run `pacman -S ruby ruby-bundler ruby-erb ruby-irb`.
 
-Once you have these installed, run the following commands:
+Once you have these installed, run the following commands from the root of this fork.
 
 ```sh
-git clone https://github.com/freeCodeCamp/devdocs.git && cd devdocs
 gem install bundler
 bundle install
 bundle exec thor docs:download --default
@@ -162,6 +170,8 @@ If multiple versions of Ruby are installed on your system, commands must be run 
 ## Contributing
 
 Contributions are welcome. Please read the [contributing guidelines](./.github/CONTRIBUTING.md).
+
+The upstream DevDocs project is looking for maintainers. Join the `#contributors` channel to get involved or watch the upstream repository for development updates. [Discord](https://discord.gg/PRyKn3Vbay) · [Upstream repository](https://github.com/freeCodeCamp/devdocs/subscription)
 
 ## Documentation
 

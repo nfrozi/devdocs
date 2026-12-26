@@ -1,0 +1,56 @@
+ARG DEVDOCS_DEFAULT_DOCS="html css javascript dom svg php laravel react vue bootstrap@5 tailwindcss node vite"
+
+FROM ruby:4.0.10-slim-trixie AS base
+
+ENV LANG=C.UTF-8
+ENV ENABLE_SERVICE_WORKER=true
+ENV BUNDLE_WITHOUT=test
+
+WORKDIR /devdocs
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends libcurl4t64 libstdc++6 nodejs webp && \
+    rm -rf /var/lib/apt/lists/*
+
+FROM base AS build
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        build-essential git libarchive-tools libssl-dev pkg-config zlib1g-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY Gemfile Gemfile.lock ./
+RUN bundle install && rm -rf "$GEM_HOME/cache"
+
+COPY . .
+
+ARG DEVDOCS_DEFAULT_DOCS
+
+RUN <<'BUILD'
+set -e
+bundle exec thor docs:download $DEVDOCS_DEFAULT_DOCS
+
+bundle exec ruby -Ilib -rdocs <<'RUBY'
+store = Docs.store
+missing = ENV.fetch('DEVDOCS_DEFAULT_DOCS').split.reject do |name|
+  doc = Docs.find(*name.split(/[@~]/, 2))
+  [doc.meta_path, doc.index_path, doc.db_path].all? { |path| store.exist?(path) }
+end
+abort "Missing documentation: #{missing.join(', ')}" unless missing.empty?
+RUBY
+
+bundle exec thor assets:compile
+BUILD
+
+FROM base AS runtime
+
+ARG DEVDOCS_DEFAULT_DOCS
+ENV DEVDOCS_DEFAULT_DOCS=$DEVDOCS_DEFAULT_DOCS
+
+COPY --from=build /usr/local/bundle /usr/local/bundle
+COPY --from=build /devdocs /devdocs
+
+RUN bundle check
+
+EXPOSE 9292
+CMD ["bundle", "exec", "rackup", "-o", "0.0.0.0"]

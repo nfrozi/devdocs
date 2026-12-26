@@ -69,6 +69,9 @@ class App < Sinatra::Application
     set :csp, false
 
     require 'docs'
+    if ENV['DEVDOCS_DEFAULT_DOCS']
+      set :default_docs, ENV.fetch('DEVDOCS_DEFAULT_DOCS').split.map { |name| Docs.find(*name.split(/[@~]/, 2)).slug }
+    end
     Docs.generate_manifest
     set :docs_aliases, Docs.aliases
 
